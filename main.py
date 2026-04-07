@@ -1,0 +1,22 @@
+from fastapi import FastAPI
+from controller.user_controller import router as user_router
+from repository.database import database
+
+app=FastAPI()
+
+@app.on_event("startup")
+async def startup(): ##async - every line happens without waiting the lone before to finish
+    await database.connect() ##await - forces the def to wait until the line finished
+
+@app.on_event("shutdown")
+async def shutdown():
+    await database.disconnect()
+
+
+@app.get("/ping")
+def ping():
+    return {"message": "pong"}
+
+app.include_router(user_router)
+
+
