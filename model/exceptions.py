@@ -33,6 +33,18 @@ class CustomExceptions:
             detail="The user was not found"
         )
 
+    def questionnaire_not_found_exception(self):
+        return HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="The questionnaire was not found"
+        )
+
+    def placement_not_found_exception(self):
+        return HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="The placement was not found"
+        )
+
 
     def token_exception(self):
         return HTTPException(
@@ -50,6 +62,13 @@ class CustomExceptions:
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="The favorite role was not found"
         )
+
+    def recommended_not_found_exception(self):
+        return HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="The recommended role was not found"
+        )
+
     def bad_request_exception(self, text: str):
         return HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

@@ -69,12 +69,12 @@ def map_row_to_actual_response(row: Record) -> ActualPlacementsResponse:
     )
 
 
-async def get_by_id(item_id: int) -> Optional[ActualPlacements]:
+async def get_by_id(item_id: int) -> Optional[ActualPlacementsResponse]:
     cache_key = f"actual_{item_id}"
 
     if cache_repository.is_key_exists(cache_key):
         data = json.loads(cache_repository.get_cache_entity(cache_key))
-        return ActualPlacements(**data)
+        return ActualPlacementsResponse(**data)
 
     query = f"""
         SELECT *
@@ -84,7 +84,7 @@ async def get_by_id(item_id: int) -> Optional[ActualPlacements]:
     row = await database.fetch_one(query, {"item_id": item_id})
     if not row:
         return None
-    item = map_row_to_actual(row)
+    item = map_row_to_actual_response(row)
     cache_repository.create_cache_entity(
         cache_key,
         json.dumps(item.model_dump())
