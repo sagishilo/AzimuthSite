@@ -149,7 +149,7 @@ async def get_by_questionnaire_id(questionnaire_id: int) -> List[RecommendedRole
 
 
 
-async def create_recommended_role(role_id: int, questionnaire_id: int, user_id: int) -> int:
+async def create_recommended_role(new_rec: RecommendedRole) -> int:
     query = f"""
         INSERT INTO {TABLE_NAME}
         (role_id, questionnaire_id, user_id)
@@ -157,9 +157,9 @@ async def create_recommended_role(role_id: int, questionnaire_id: int, user_id: 
     """
 
     values = {
-        "role_id": role_id,
-        "questionnaire_id": questionnaire_id,
-        "user_id": user_id
+        "role_id": new_rec.role_id,
+        "questionnaire_id": new_rec.questionnaire_id,
+        "user_id": new_rec.user_id
     }
 
     await database.execute(query, values)
@@ -167,7 +167,7 @@ async def create_recommended_role(role_id: int, questionnaire_id: int, user_id: 
     row = await database.fetch_one("SELECT LAST_INSERT_ID() AS id")
 
     cache_repository.remove_cache_entity(ALL_CACHE_KEY)
-    cache_repository.remove_cache_entity(f"recommended_roles_user_{user_id}")
+    cache_repository.remove_cache_entity(f"recommended_roles_user_{new_rec.user_id}")
 
     return row["id"]
 

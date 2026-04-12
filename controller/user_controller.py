@@ -2,6 +2,7 @@ from typing import List
 from fastapi import HTTPException
 from fastapi import APIRouter
 from model.login_request import LoginRequest
+from model.user import User
 from model.user_response import UserResponse
 from model.user_request import UserRequest
 from service import user_service
@@ -74,7 +75,7 @@ async def delete_user(user_id: int):
 ## gets -> JSON of UserRequest and int (user_id)
 ## returns -> str message
 @router.put("/{user_id}", response_model=str)
-async def update_user(user_id: int, updated_user: UserRequest):
+async def update_user(user_id: int, updated_user: User):
     try:
         await user_service.update_user(user_id, updated_user)
         return "Update succeeded"

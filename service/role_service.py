@@ -29,7 +29,7 @@ async def get_by_id(role_id: int) -> Optional[RoleResponse]:
 async def get_role_by_name(role_name: str) -> RoleResponse:
     role= await role_repository.get_by_name(role_name)
     if not role:
-        raise ex.user_not_found_exception()
+        raise ex.role_not_found_exception()
     return role
 
 
@@ -56,7 +56,6 @@ async def create_role(new_role: RoleRequest) -> RoleResponse:
         role_id = await role_repository.create_role(new_role)
         return await role_repository.get_by_id(role_id)
     else:
-        print("role name is already existing")
         raise ex.role_name_taken_exception()
 
 
@@ -67,7 +66,7 @@ async def update_role(role_id: int, updated_role: RoleRequest):
     existing_role = await role_repository.get_by_id(role_id)
     if not existing_role:
         raise ex.role_not_found_exception()
-    if updated_role.role_name != existing_role.user_name:
+    if updated_role.role_name != existing_role.role_name:
         is_unique = await validate_unique_role_name(updated_role.role_name)
         if not is_unique:
             raise ex.role_name_taken_exception()

@@ -34,7 +34,7 @@ async def get_recommended_roles_by_user(user_id: int) -> List[RecommendedRoleRes
 
 
 async def get_recommended_roles_by_questionnaire(questionnaire_id: int) -> List[RecommendedRoleResponse]:
-    questionnaire= await questionnaire_service.get_by_id(questionnaire_id)
+    questionnaire= await questionnaire_service.get_questionnaire_summary_by_id(questionnaire_id)
     if not questionnaire:
         raise ex.questionnaire_not_found_exception()
     return await recommended_role_repository.get_by_questionnaire_id(questionnaire_id)
@@ -42,33 +42,18 @@ async def get_recommended_roles_by_questionnaire(questionnaire_id: int) -> List[
 
 
 
-async def create_recommended_role(role_id: int, questionnaire_id: int, user_id: int) -> int:
-
-    return await recommended_role_repository.create_recommended_role(
-        role_id,
-        questionnaire_id,
-        user_id
-    )
+async def create_recommended_role(new_rec: RecommendedRole) -> int:
+    return await recommended_role_repository.create_recommended_role(new_rec)
 
 
 
 
-async def update_recommended_role(rec_id: int,role_id: int,questionnaire_id: int,
-                                  user_id: int, created_date: datetime) -> Optional[int]:
-
-
-    existing = await recommended_role_repository.get_by_id(rec_id)
+async def update_recommended_role(updated: RecommendedRole) -> Optional[int]:
+    existing = await recommended_role_repository.get_by_id(updated.id)
     if not existing:
         raise ex.recommended_not_found_exception()
 
-    updated = RecommendedRole(
-        id=rec_id,
-        role_id=role_id,
-        questionnaire_id=questionnaire_id,
-        user_id=user_id,
-        created_date= created_date
-    )
-    return await recommended_role_repository.update_recommended_role(rec_id, updated)
+    return await recommended_role_repository.update_recommended_role(updated.id, updated)
 
 
 
