@@ -6,7 +6,7 @@ from model.sex_option import SexOption
 
 class ActualPlacements (BaseModel):
     id: Optional[int] = None
-    sex: SexOption
+    sex: str
     profile: Optional[int] = 0
     defect_section: Optional[str] = ""
     instructional_score: int = Field(default=0, ge=0, le=5)

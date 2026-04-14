@@ -64,13 +64,6 @@ async def create_questionnaire(req: UserQuestionnaireRequest):
         raise HTTPException(status_code=400, detail=str(e))
 
 
-## Creates questionnaire and returns full object
-@router.post("/full", response_model=UserQuestionnaire)
-async def create_questionnaire_full(req: UserQuestionnaireRequest):
-    try:
-        return await questionnaire_service.create_and_return_full(req)
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
 
 
 ## Updates questionnaire

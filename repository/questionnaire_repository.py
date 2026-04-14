@@ -101,7 +101,6 @@ async def get_all() -> List[UserQuestionnaireResponse]:
     query = f"""
         SELECT id, summary_text 
         FROM {TABLE_NAME}
-        ORDER BY id DESC
     """
 
     rows = await database.fetch_all(query)
@@ -165,8 +164,7 @@ async def create_questionnaire(new_questionnaire: UserQuestionnaireRequest) -> i
             rank_money,
             rank_profession_for_life,
             rank_tech_knowledge,
-            rank_physical_fitness,
-            summary_text
+            rank_physical_fitness
         )
         VALUES (
             :user_id,
@@ -184,9 +182,8 @@ async def create_questionnaire(new_questionnaire: UserQuestionnaireRequest) -> i
             :rank_money,
             :rank_profession_for_life,
             :rank_tech_knowledge,
-            :rank_physical_fitness,
-            :summary_text
-        )
+            :rank_physical_fitness
+            )
     """
 
     values = new_questionnaire.model_dump()
@@ -227,8 +224,7 @@ async def update_questionnaire(questionnaire_id: int,updated_questionnaire: User
             rank_money = :rank_money,
             rank_profession_for_life = :rank_profession_for_life,
             rank_tech_knowledge = :rank_tech_knowledge,
-            rank_physical_fitness = :rank_physical_fitness,
-            summary_text = :summary_text
+            rank_physical_fitness = :rank_physical_fitness
         WHERE id = :questionnaire_id
     """
 

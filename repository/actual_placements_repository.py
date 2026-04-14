@@ -69,27 +69,39 @@ def map_row_to_actual_response(row: Record) -> ActualPlacementsResponse:
     )
 
 
-async def get_by_id(item_id: int) -> Optional[ActualPlacementsResponse]:
-    cache_key = f"actual_{item_id}"
+async def get_by_id_full(ap_id: int) -> Optional[ActualPlacementsResponse]:
+    cache_key = f"actual_{ap_id}"
 
     if cache_repository.is_key_exists(cache_key):
         data = json.loads(cache_repository.get_cache_entity(cache_key))
         return ActualPlacementsResponse(**data)
 
     query = f"""
-        SELECT *
-        FROM {TABLE_NAME}
-        WHERE id = :item_id
+        SELECT 
+            ap.*,
+            r.id AS role_id,
+            r.role_name,
+            r.info,
+            r.min_profile,
+            r.close_base,
+            r.combat_role,
+            r.location,
+            r.role_image_url
+
+        FROM {TABLE_NAME} ap
+        JOIN role r ON ap.placed_role_id = r.id
+        WHERE ap.id =:ap_id
+
     """
-    row = await database.fetch_one(query, {"item_id": item_id})
+    row = await database.fetch_one(query, {"ap_id": ap_id})
     if not row:
         return None
-    item = map_row_to_actual_response(row)
+    ap = map_row_to_actual_response(row)
     cache_repository.create_cache_entity(
         cache_key,
-        json.dumps(item.model_dump())
+        json.dumps(ap.model_dump(mode="json"))
     )
-    return item
+    return ap
 
 
 async def get_all() -> List[ActualPlacements]:

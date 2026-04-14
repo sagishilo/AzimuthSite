@@ -1,7 +1,7 @@
 from typing import Optional, List
 from model.exceptions import CustomExceptions
 from model.login_request import LoginRequest
-from model.user import User
+from model.user_info import UserInfo
 from model.user_request import UserRequest
 from model.user_response import UserResponse
 from repository import user_repository
@@ -79,7 +79,7 @@ async def create_user(new_user: UserRequest) -> UserResponse:
 
 ## Updates an existing user
 ## Checks user existence, username uniqueness, hashes new password
-async def update_user(user_id: int, updated_user: User):
+async def update_user(user_id: int, updated_user: UserInfo):
     existing_user = await user_repository.get_by_id(user_id)
     if not existing_user:
         raise ex.user_not_found_exception()
@@ -87,8 +87,7 @@ async def update_user(user_id: int, updated_user: User):
         is_unique = await validate_unique_user_name(updated_user.user_name)
         if not is_unique:
             raise ex.username_taken_exception()
-    hashed_password = get_password_hash(updated_user.password)
-    return await user_repository.update_user(user_id, updated_user, hashed_password)
+    return await user_repository.update_user(user_id, updated_user)
 
 
 

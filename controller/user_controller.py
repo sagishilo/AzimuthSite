@@ -2,7 +2,7 @@ from typing import List
 from fastapi import HTTPException
 from fastapi import APIRouter
 from model.login_request import LoginRequest
-from model.user import User
+from model.user_info import UserInfo
 from model.user_response import UserResponse
 from model.user_request import UserRequest
 from service import user_service
@@ -51,7 +51,6 @@ async def get_users():
 @router.post("/")
 async def create_user(user: UserRequest):
     try:
-        ##print("this is user " + str(user.model_dump()))
         return await user_service.create_user(user)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -75,7 +74,7 @@ async def delete_user(user_id: int):
 ## gets -> JSON of UserRequest and int (user_id)
 ## returns -> str message
 @router.put("/{user_id}", response_model=str)
-async def update_user(user_id: int, updated_user: User):
+async def update_user(user_id: int, updated_user: UserInfo):
     try:
         await user_service.update_user(user_id, updated_user)
         return "Update succeeded"

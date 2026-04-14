@@ -4,12 +4,13 @@ from model.actual_placements_response import ActualPlacementsResponse
 from model.exceptions import CustomExceptions
 from repository import actual_placements_repository
 from repository.database import database
+from service import role_service
 
 ex = CustomExceptions()
 
 
 async def get_by_id(ap_id: int) -> ActualPlacementsResponse:
-    item = await actual_placements_repository.get_by_id(ap_id)
+    item = await actual_placements_repository.get_by_id_full(ap_id)
     if not item:
         raise ex.placement_not_found_exception()
     return item
@@ -26,14 +27,16 @@ async def get_all_placements_full() -> List[ActualPlacementsResponse]:
 async def create_placement(new_placement: ActualPlacements) -> ActualPlacementsResponse:
     if new_placement.placement_year < 2000:
         raise ex.bad_request_exception("Placement year must be valid")
-
+    role=await role_service.get_by_id(new_placement.placed_role_id)
+    if not role:
+        raise ex.role_not_found_exception()
     async with database.transaction():
         new_id = await actual_placements_repository.create(new_placement)
-        return await actual_placements_repository.get_by_id(new_id)
+        return await actual_placements_repository.get_by_id_full(new_id)
 
 
 async def delete_placement(ap_id: int) -> str:
-    existing = await actual_placements_repository.get_by_id(ap_id)
+    existing = await actual_placements_repository.get_by_id_full(ap_id)
     if not existing:
         raise ex.placement_not_found_exception()
 

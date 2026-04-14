@@ -57,9 +57,9 @@ async def create_recommended_role(new_rec: RecommendedRole):
 
 ## Updates recommended role
 @router.put("/{rec_id}", response_model=Optional[int])
-async def update_recommended_role(updated: RecommendedRole):
+async def update_recommended_role(rec_id: int, updated: RecommendedRole):
     try:
-        return await recommended_role_service.update_recommended_role(updated)
+        return await recommended_role_service.update_recommended_role(rec_id, updated)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 

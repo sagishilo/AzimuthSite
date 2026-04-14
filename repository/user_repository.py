@@ -2,7 +2,7 @@ from typing import Optional, List
 import json
 from databases.interfaces import Record
 from model.login_request import LoginRequest
-from model.user import User
+from model.user_info import UserInfo
 from model.user_request import UserRequest
 from model.user_response import UserResponse
 from repository import cache_repository
@@ -102,7 +102,7 @@ async def create_user(new_user: UserRequest, hashed_password: str) -> int:
 
 
 ##Updates a specific user
-async def update_user(user_id: int, updated_user: User, hashed_password: str) -> int:
+async def update_user(user_id: int, updated_user: UserInfo) -> int:
     cache_key=f"user_{user_id}"
 
     query = f"""
@@ -111,7 +111,6 @@ async def update_user(user_id: int, updated_user: User, hashed_password: str) ->
         full_name=:full_name,
         address=:address,
         user_name=:user_name,
-        hashed_password=:hashed_password,
         sex=:sex,
         profile=:profile,
         defect_section=:defect_section,
@@ -130,10 +129,11 @@ async def update_user(user_id: int, updated_user: User, hashed_password: str) ->
         
         WHERE id = :user_id
     """
-    user_dict = updated_user.model_dump()
-    user_dict.pop("password", None)
-    user_dict.pop("id", None)
-    values = {**user_dict, "hashed_password": hashed_password, "user_id": user_id}
+
+    user_dict = updated_user.model_dump(exclude={"id"})
+    user_dict["user_id"] = user_id
+    user_dict["sex"] = updated_user.sex.value
+    values = user_dict
 
     async with database.transaction():
         cache_repository.remove_cache_entity(all_cache_key)

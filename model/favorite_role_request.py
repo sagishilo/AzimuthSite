@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 
 
-class FavoriteItemRequest (BaseModel):
+class FavoriteRoleRequest (BaseModel):
     user_id: int
     role_id: int

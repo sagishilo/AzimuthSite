@@ -2,6 +2,7 @@ from typing import List
 from fastapi import APIRouter, HTTPException
 
 from model.favorite_role import FavoriteRole
+from model.favorite_role_request import FavoriteRoleRequest
 from model.favorite_role_response import FavoriteRoleResponse
 from service import favorite_role_service
 
@@ -10,7 +11,7 @@ router = APIRouter(prefix="/favorites", tags=["favorites"])
 
 
 ## Returns favorite by id
-@router.get("/{fav_id}", response_model=FavoriteRole)
+@router.get("/{fav_id}", response_model=FavoriteRoleResponse)
 async def get_favorite(fav_id: int):
     try:
         return await favorite_role_service.get_by_id(fav_id)
@@ -27,8 +28,9 @@ async def get_all_favorites():
         raise HTTPException(status_code=400, detail=str(e))
 
 
-## Returns favorites by user id
-@router.get("/user/{user_id}", response_model=List[FavoriteRole])
+
+## Returns full favorites (with role details) by user
+@router.get("/user/{user_id}", response_model=List[FavoriteRoleResponse])
 async def get_favorites_by_user(user_id: int):
     try:
         return await favorite_role_service.get_by_user_id(user_id)
@@ -36,18 +38,9 @@ async def get_favorites_by_user(user_id: int):
         raise HTTPException(status_code=400, detail=str(e))
 
 
-## Returns full favorites (with role details) by user
-@router.get("/user/{user_id}/full", response_model=List[FavoriteRoleResponse])
-async def get_full_favorites_by_user(user_id: int):
-    try:
-        return await favorite_role_service.get_full_favorites_by_user(user_id)
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-
-
 ## Adds a role to favorites
 @router.post("/", response_model=int)
-async def add_to_favorites(favorite: FavoriteRole):
+async def add_to_favorites(favorite: FavoriteRoleRequest):
     try:
         return await favorite_role_service.add_to_favorites(favorite)
     except ValueError as e:
@@ -72,10 +65,3 @@ async def delete_favorite(fav_id: int):
         raise HTTPException(status_code=400, detail=str(e))
 
 
-## Checks if role is favorite for user
-@router.get("/check", response_model=bool)
-async def check_is_favorite(user_id: int, role_id: int):
-    try:
-        return await favorite_role_service.check_is_favorite(user_id, role_id)
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))

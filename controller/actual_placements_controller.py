@@ -27,7 +27,7 @@ async def get_all_placements():
 
 
 ## Returns all placements with full data
-@router.get("/full", response_model=List[ActualPlacementsResponse])
+@router.get("/full/", response_model=List[ActualPlacementsResponse])
 async def get_all_placements_full():
     try:
         return await actual_placements_service.get_all_placements_full()
