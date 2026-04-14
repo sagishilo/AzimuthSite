@@ -59,7 +59,7 @@ CREATE TABLE user_questionnaires (
     rank_profession_for_life TINYINT UNSIGNED DEFAULT 0 CHECK (rank_profession_for_life <= 5),
     rank_tech_knowledge TINYINT UNSIGNED DEFAULT 0 CHECK (rank_tech_knowledge <= 5),
     rank_physical_fitness TINYINT UNSIGNED DEFAULT 0 CHECK (rank_physical_fitness <= 5),
-    summary_text VARCHAR(300) DEFAULT "",
+    summary_text TEXT,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 

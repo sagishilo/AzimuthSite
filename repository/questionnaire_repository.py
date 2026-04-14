@@ -245,6 +245,31 @@ async def update_questionnaire(questionnaire_id: int,updated_questionnaire: User
     return affected
 
 
+async def set_summary(questionnaire_id: int,summary: str) -> int:
+
+    cache_key = f"questionnaire_{questionnaire_id}"
+    query = f"""
+        UPDATE {TABLE_NAME}
+        SET
+            summary_text = :summary_text
+        WHERE id = :questionnaire_id
+    """
+
+    values = {
+        "summary_text": summary,
+        "questionnaire_id": questionnaire_id
+    }
+    async with database.transaction():
+        affected = await database.execute(query, values)
+        cache_repository.remove_cache_entity(cache_key)
+        cache_repository.remove_cache_entity(ALL_CACHE_KEY)
+        cache_repository.remove_cache_entity(
+            f"user_questionnaires_{values['questionnaire_id']}"
+        )
+
+    return affected
+
+
 # =========================
 # DELETE
 # =========================

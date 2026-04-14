@@ -5,6 +5,8 @@ from controller.favorite_role_controller import router as favorite_role_router
 from controller.questionnaire_controller import router as questionnaire_router
 from controller.recommended_role_controller import router as recommended_role_router
 from controller.role_controller import router as role_router
+from controller.gpt_controller import router as gpt_router
+
 
 
 
@@ -31,6 +33,7 @@ app.include_router(favorite_role_router)
 app.include_router(questionnaire_router)
 app.include_router(recommended_role_router)
 app.include_router(role_router)
+app.include_router(gpt_router)
 
 
 

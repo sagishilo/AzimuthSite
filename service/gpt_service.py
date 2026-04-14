@@ -70,7 +70,8 @@ async def get_assistant_context(user_id: int):
 
 
 
-async def build_summary_text(q_id: int):
+
+async def build_summary_text_by_id(q_id: int):
     questionnaire_info=""
     q = await questionnaire_service.get_full_questionnaire_by_id(q_id)
     try:
@@ -94,20 +95,13 @@ async def build_summary_text(q_id: int):
         user=await user_service.get_by_id(user_id)
         user_name=user.user_name
 
-        yes_or_no=[is_combat_service,is_longer_service,is_gender_unit,is_closed_base,is_leadership_ready,is_close_to_home]
-        for answer in yes_or_no:
-            if answer:
-                answer="yes"
-            else:
-                answer="no"
-
         rank = sorted([
-            rank_friends_for_life,
-            rank_money,
-            rank_profession_for_life,
-            rank_tech_knowledge,
-            rank_physical_fitness
-        ], reverse=True)
+            ("friends for life", rank_friends_for_life),
+            ("money", rank_money),
+            ("profession for life", rank_profession_for_life),
+            ("tech knowledge", rank_tech_knowledge),
+            ("physical fitness", rank_physical_fitness)
+        ], key=lambda x: x[1], reverse=True)
 
 
         questionnaire_info+=f"""
@@ -124,8 +118,76 @@ async def build_summary_text(q_id: int):
         They have a background knowledge about: {professional_background}
         Their motivation for serving between 1-5 is {motivation_score}
         
-        among those things, they care the most about {rank[0]}, than {rank[1]}, than {rank[2]}
-        , than {rank[3]} and lastly {rank[4]}     
+        among those things, they care the most about {rank[0][0]},
+         than {rank[1][0]}, than {rank[2][0]}, than {rank[3][0]} and lastly {rank[4][0]}     
+        """
+
+    except Exception as e:
+        print(f"[ERROR] Failed questionnaire for user {q.user_id} | {e}")
+
+    try:
+        full_context = (
+            "You are recruiting people for the army,"
+            "summarize the information about this person into the 3 most important lines"
+            " to understand everything you need about him to choose a role for the army."
+            "His name must be there and the things he can be useful to the army in"
+            " and can help you choose a role that best suits him."
+            f"Use the information below:\n {questionnaire_info}"
+        )
+    except Exception as e:
+        print(f"[ERROR] Failed to build full context: {e}")
+        full_context = "No context available due to internal error."
+
+    return {"context": full_context}
+
+
+async def build_summary_text_by_full(q: UserQuestionnaireRequest):
+    questionnaire_info = ""
+    try:
+        user_id = q.user_id
+        is_closed_base = q.is_closed_base
+        is_combat_service = q.is_combat_service
+        is_longer_service = q.is_longer_service
+        is_leadership_ready = q.is_leadership_ready
+        is_close_to_home = q.is_close_to_home
+        is_gender_unit = q.is_gender_unit
+        languages = q.languages
+        interests = q.interests
+        professional_background = q.professional_background
+        motivation_score = q.motivation_score
+        rank_friends_for_life = q.rank_friends_for_life
+        rank_money = q.rank_money
+        rank_profession_for_life = q.rank_friends_for_life
+        rank_tech_knowledge = q.rank_tech_knowledge
+        rank_physical_fitness = q.rank_physical_fitness
+
+        user = await user_service.get_by_id(user_id)
+        user_name = user.user_name
+
+        rank = sorted([
+            ("friends for life", rank_friends_for_life),
+            ("money", rank_money),
+            ("profession for life", rank_profession_for_life),
+            ("tech knowledge", rank_tech_knowledge),
+            ("physical fitness", rank_physical_fitness)
+        ], key=lambda x: x[1], reverse=True)
+
+        questionnaire_info += f"""
+        Name: {user_name},
+        Do they want to serve in a combat role? {is_combat_service}
+        Do they want to serve on a closed base? {is_closed_base}
+        Do they want signing up for a longer service if needed: {is_longer_service}
+        Do they want to be a commander or an officer? {is_leadership_ready}
+        Do they want to serve close to home? {is_close_to_home}
+        Do they want to serve in a one gender role? {is_gender_unit}
+
+        They know this languages: {languages}
+        They interested in those topics: {interests}
+        They have a background knowledge about: {professional_background}
+        Their motivation for serving between 1-5 is {motivation_score}
+
+        among those things, they care the most about {rank[0][0]},
+         than {rank[1][0]}, than {rank[2][0]}, than {rank[3][0]} and lastly {rank[4][0]}     
         """
 
     except Exception as e:
