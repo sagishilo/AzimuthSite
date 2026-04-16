@@ -38,6 +38,7 @@ CREATE TABLE role(
     combat_role BOOLEAN NOT NULL DEFAULT FALSE,
     location VARCHAR(500) NOT NULL DEFAULT "",
     role_image_url VARCHAR(300),
+    role_summary TEXT,
     PRIMARY KEY (id)
 );
 

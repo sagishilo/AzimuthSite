@@ -57,6 +57,20 @@ async def create_user(user: UserRequest):
 
 
 
+## Creates new users
+## gets -> List of JSON of UserRequest
+## returns -> List of int (user id)
+@router.post("/one_shot/")
+async def create_users(users: List[UserInfo]):
+    try:
+        return await user_service.create_users(users)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+
+
+
 ## Deletes a specific user and all their related data
 ## gets -> int (user_id)
 ## returns -> str message

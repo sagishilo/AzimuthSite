@@ -98,7 +98,60 @@ async def create_user(new_user: UserRequest, hashed_password: str) -> int:
     return row["id"]
 
 
+async def create_full_user(new_user: UserInfo, hashed_password: str) -> int:
+    query = f"""
+        INSERT INTO {TABLE_NAME}
+        (
+            full_name,
+            address,
+            user_name,
+            hashed_password,
+            sex,
+            profile,
+            defect_section,
+            instructional_score,
+            command_score,
+            attention_score,
+            technical_operation_score,
+            human_care_score,
+            investment_and_perseverance_score,
+            spatial_perception_score,
+            information_processing_score,
+            framework_behavior_score,
+            management_and_organization_score,
+            teamwork_score,
+            maturity_score
+        )
+        VALUES (
+            :full_name,
+            :address,
+            :user_name,
+            :hashed_password,
+            :sex,
+            :profile,
+            :defect_section,
+            :instructional_score,
+            :command_score,
+            :attention_score,
+            :technical_operation_score,
+            :human_care_score,
+            :investment_and_perseverance_score,
+            :spatial_perception_score,
+            :information_processing_score,
+            :framework_behavior_score,
+            :management_and_organization_score,
+            :teamwork_score,
+            :maturity_score
+        )
+    """
 
+    user_dict = new_user.model_dump(exclude={"id", "password"})
+    user_dict["hashed_password"] = hashed_password
+    user_dict["sex"] = new_user.sex.value
+    await database.execute(query, user_dict)
+    row = await database.fetch_one("SELECT LAST_INSERT_ID() AS id")
+    cache_repository.remove_cache_entity(all_cache_key)
+    return row["id"]
 
 
 ##Updates a specific user

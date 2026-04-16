@@ -36,12 +36,22 @@ async def get_all_roles():
 
 
 ## Creates a new role
-@router.post("/", response_model=RoleResponse)
+@router.post("/", response_model=int)
 async def create_role(role: RoleRequest):
     try:
         return await role_service.create_role(role)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+## Creates new roles
+@router.post("/one_shot/", response_model=List[int])
+async def create_roles(roles: List[RoleRequest]):
+    try:
+        return await role_service.create_roles(roles)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
 
 
 ## Updates an existing role

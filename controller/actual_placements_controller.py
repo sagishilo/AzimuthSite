@@ -36,13 +36,22 @@ async def get_all_placements_full():
 
 
 ## Creates a new placement
-@router.post("/", response_model=ActualPlacementsResponse)
+@router.post("/", response_model=int)
 async def create_placement(placement: ActualPlacements):
     try:
         return await actual_placements_service.create_placement(placement)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
+
+
+## Creates new placements
+@router.post("/one_shot/", response_model=List[int])
+async def create_placement(placements: List[ActualPlacements]):
+    try:
+        return await actual_placements_service.create_placements(placements)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 ## Deletes a placement
 @router.delete("/{ap_id}", response_model=str)

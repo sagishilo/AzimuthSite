@@ -24,7 +24,7 @@ async def get_all_placements_full() -> List[ActualPlacementsResponse]:
     return await actual_placements_repository.get_all_full()
 
 
-async def create_placement(new_placement: ActualPlacements) -> ActualPlacementsResponse:
+async def create_placement(new_placement: ActualPlacements) -> int:
     if new_placement.placement_year < 2000:
         raise ex.bad_request_exception("Placement year must be valid")
     role=await role_service.get_by_id(new_placement.placed_role_id)
@@ -32,7 +32,23 @@ async def create_placement(new_placement: ActualPlacements) -> ActualPlacementsR
         raise ex.role_not_found_exception()
     async with database.transaction():
         new_id = await actual_placements_repository.create(new_placement)
-        return await actual_placements_repository.get_by_id_full(new_id)
+        return new_id
+
+
+async def create_placements(new_placements: List[ActualPlacements]) -> List[int]:
+    ids=[]
+    for p in new_placements:
+        if p.placement_year < 2000:
+            raise ex.bad_request_exception("Placement year must be valid")
+        role=await role_service.get_by_id(p.placed_role_id)
+        if not role:
+            raise ex.role_not_found_exception()
+        async with database.transaction():
+            new_id = await actual_placements_repository.create(p)
+            ids.append(new_id)
+    return ids
+
+
 
 
 async def delete_placement(ap_id: int) -> str:

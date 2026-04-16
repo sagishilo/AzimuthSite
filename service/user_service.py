@@ -73,7 +73,19 @@ async def create_user(new_user: UserRequest) -> UserResponse:
         print("username is already existing")
         raise ex.username_taken_exception()
 
-
+## Creates new users
+## Checks username uniqueness, hashes password, saves user
+async def create_users(new_users: List[UserInfo]) -> List[int]:
+    ids=[]
+    for user in new_users:
+        if await validate_unique_user_name(user.user_name):
+            hashed_password = get_password_hash(user.password)
+            user_id = await user_repository.create_full_user(user, hashed_password)
+            ids.append(user_id)
+        else:
+            print("username is already existing")
+            raise ex.username_taken_exception()
+    return ids
 
 
 

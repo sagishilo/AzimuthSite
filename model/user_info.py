@@ -8,6 +8,7 @@ class UserInfo(BaseModel):
     id: Optional[int] = None
     full_name: str
     address: str
+    password: str
     user_name: str
     sex: SexOption
     profile: Optional[int] = 0

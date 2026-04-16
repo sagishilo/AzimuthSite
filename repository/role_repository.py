@@ -85,7 +85,6 @@ async def create_role(new_role: RoleRequest) -> int:
 
 
 
-
 ##Updates a specific role
 async def update_role(role_id: int, updated_role: RoleRequest) -> int:
     cache_key=f"role_{role_id}"

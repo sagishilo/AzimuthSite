@@ -51,13 +51,25 @@ async def get_all() -> List[RoleResponse]:
 
 ## Creates a new role
 ## Checks name uniqueness, saves role
-async def create_role(new_role: RoleRequest) -> RoleResponse:
+async def create_role(new_role: RoleRequest) -> int:
     if await validate_unique_role_name(new_role.role_name):
         role_id = await role_repository.create_role(new_role)
-        return await role_repository.get_by_id(role_id)
+        return role_id
     else:
         raise ex.role_name_taken_exception()
 
+
+## Creates new roles
+## Checks name uniqueness, saves role
+async def create_roles(new_roles: List[RoleRequest]) -> List[int]:
+    ids=[]
+    for role in new_roles:
+        if await validate_unique_role_name(role.role_name):
+            role_id = await role_repository.create_role(role)
+            ids.append(role_id)
+        else:
+            raise ex.role_name_taken_exception()
+    return ids
 
 
 ## Updates an existing role

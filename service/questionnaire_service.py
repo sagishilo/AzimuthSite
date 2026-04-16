@@ -61,7 +61,7 @@ def generate_questionnaire_summary_base(summary_data):
                 )
             }
         ],
-        temperature=0.4
+        temperature=0.1
     )
 
     return response.choices[0].message.content.strip()
