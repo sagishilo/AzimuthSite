@@ -1,17 +1,57 @@
+import os
 from typing import Optional, List
+
+from dotenv import load_dotenv
+from openai import OpenAI
+
 from model.exceptions import CustomExceptions
 from model.role_request import RoleRequest
 from model.role_response import RoleResponse
 from repository import role_repository
 from passlib.context import CryptContext
 from repository.database import database
-from service import favorite_role_service
+from service import favorite_role_service, gpt_service
 
 ex=CustomExceptions()
 bcrypt_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 
+load_dotenv()
+client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+API_URL = "http://localhost:8000"
+def generate_role_summary_base(summary_data):
+    context = summary_data["context"]
 
+    response = client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[
+            {
+                "role": "system",
+                "content": (
+                    "You are a military career matching assistant.\n"
+                    "Your task is to summarize military roles in a way that helps match them to candidate profiles.\n"
+                    "You do NOT output JSON.\n"
+                    "You only write a short structured explanation.\n"
+                    "Focus on: role intensity, combat level, required skills, and suitability for candidates.\n"
+                    "Be factual, concise, and avoid speculation."
+                )
+            },
+            {
+                "role": "user",
+                "content": (
+                    "Summarize the following role(s) in 2-3 sentences.\n"
+                    "Focus on:\n"
+                    "- What the role does\n"
+                    "- Who it suits best\n"
+                    "- Key demands (physical / technical / leadership)\n\n"
+                    f"{context}"
+                )
+            }
+        ],
+        temperature=0.2
+    )
+
+    return response.choices[0].message.content.strip()
 
 
 ## Checks if role exists by id
@@ -85,6 +125,16 @@ async def update_role(role_id: int, updated_role: RoleRequest):
     return await role_repository.update_role(role_id, updated_role)
 
 
+## Sets a summary for a role
+async def set_summaries(role_ids: List[int]):
+    for id in role_ids:
+        existing_role = await role_repository.get_by_id(id)
+        if not existing_role:
+            raise ex.role_not_found_exception()
+        summary = await generate_role_summary_by_id (id)
+        await role_repository.set_summary(id, summary)
+    return True
+
 
 ## Deletes a role and all related data
 ## Checks role existence
@@ -98,6 +148,16 @@ async def delete_role(role_id: int) -> Optional[str]:
         await role_repository.delete_role(role_id)
 
     return f"The role {existing_role.role_name} and all associated data were deleted"
+
+
+async def generate_role_summary_by_id(r_id: int) -> str:
+    try:
+        summary_data = await gpt_service.build_role_summary_text_base(r_id)
+        return generate_role_summary_base(summary_data)
+
+    except Exception as e:
+        print(f"[ERROR] Failed to generate OpenAI summary for r_id={r_id} | {e}")
+        raise ex.gpt_failed()
 
 
 

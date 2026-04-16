@@ -1,10 +1,11 @@
+from model.role_response import RoleResponse
 from model.user_questionnaire_request import UserQuestionnaireRequest
-from service import (role_service, user_service,favorite_role_service, questionnaire_service)
+from service import (role_service, user_service, questionnaire_service)
 
 
 
 
-async def build_user_summary_text_base(q):
+async def build_questionnaire_summary_text_base(q):
     questionnaire_info = ""
     try:
         user = await user_service.get_by_id(q.user_id)
@@ -158,7 +159,92 @@ async def build_user_summary_text_base(q):
 
 async def build_summary_text_by_id(q_id: int):
     q = await questionnaire_service.get_full_questionnaire_by_id(q_id)
-    return await build_user_summary_text_base(q)
+    return await build_questionnaire_summary_text_base(q)
 
 async def build_summary_text_by_full(q: UserQuestionnaireRequest):
-    return await build_user_summary_text_base(q)
+    return await build_questionnaire_summary_text_base(q)
+
+
+
+
+
+
+
+async def build_role_summary_text_base(role_id: int):
+    r= await role_service.get_by_id(role_id)
+    role_info = ""
+    try:
+        role_info += f"""
+
+                Role name: {r.role_name}
+                Information about the part: {r.info}
+                The minimum profile require to this role is {r.min_profile}
+                Is this role served in closed base? {r.close_base}
+                Is this role is a combat role? {r.combat_role}
+                This role located in {r.location}
+                """
+
+    except Exception as e:
+        print(f"[ERROR] Failed summary for {r.role_name} | {e}")
+
+    try:
+        full_context = f"""
+            You are a military role analyzer.
+            Your task is to convert the given role information into a structured JSON object for matching against user profiles.
+            You must extract information ONLY from the provided input. Do not assume or invent missing data.
+            If structured fields and description conflict, structured fields override text.
+            Return ONLY valid JSON.
+            Output schema:
+            {{
+              "role_name": string,
+              "unit_name": string,
+              "role_type": "combat" | "support" | "technical" | "intelligence" | "logistics" | "medical" | "other",
+              "combat_level": number,
+              "minimum_profile": number | null,
+              "location_type": "closed_base" | "open_base" | "mixed" | "unknown",
+              "physical_demand": number,
+              "technical_demand": number,
+              "leadership_demand": number,
+              "stress_level": number,
+              "training_length_months": number | null,
+              "commitment_level": "low" | "medium" | "high",
+              "requirements": [string],
+              "nice_to_have": [string],
+              "training": [string],
+              "service_description": string,
+              "keywords": [string],
+              "suitability_tags": [string]
+            }}
+            
+            Scoring rules (VERY IMPORTANT):
+            - 0 = not required at all
+            - 1 = minimal requirement
+            - 2 = low requirement
+            - 3 = moderate / common requirement
+            - 4 = high requirement
+            - 5 = critical / defining characteristic of the role
+            
+            Classification rules:
+            - combat_level: how central combat is to the role
+            - physical_demand: physical intensity required
+            - technical_demand: level of technical skill required
+            - leadership_demand: need for command/management
+            - stress_level: operational pressure and risk level
+            
+            Extraction rules:
+            - requirements = mandatory entry conditions (e.g. "Profile 97", "Day Sayeret")
+            - nice_to_have = preferred but not mandatory requirements
+            - training = split into separate items (e.g. "Combat medic course", "Parachuting course")
+            - keywords = operational + domain concepts (e.g. "search and rescue", "Air Force", "special operations")
+            - service_description = max 3 sentences, concise and factual
+            - unit_name = specific military unit (e.g. 669)
+            
+            Role input:
+            {role_info}
+            """
+
+    except Exception as e:
+        print(f"[ERROR] Failed to build full context: {e}")
+        full_context = "No context available due to internal error."
+
+    return {"context": full_context}

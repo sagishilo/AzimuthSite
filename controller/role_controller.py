@@ -62,11 +62,29 @@ async def update_role(role_id: int, updated_role: RoleRequest):
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
+## Sets summaries for roles
+@router.put("/set_summary/", response_model=bool)
+async def set_summary(ids: List[int]):
+    try:
+        return await role_service.set_summaries(ids)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+
 
 ## Deletes a role and related data
 @router.delete("/{role_id}", response_model=str)
 async def delete_role(role_id: int):
     try:
         return await role_service.delete_role(role_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.get("/gpt_summary/{role_id}", response_model=str)
+async def get_gpt_summary(role_id: int):
+    try:
+        return await role_service.generate_role_summary_by_id(role_id)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))

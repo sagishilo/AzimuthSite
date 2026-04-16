@@ -115,6 +115,24 @@ async def update_role(role_id: int, updated_role: RoleRequest) -> int:
     return await database.execute(query, values)
 
 
+##Sets a summary for a role
+async def set_summary(role_id: int, summary: str) -> int:
+    cache_key = f"role_{role_id}"
+    query = f"""
+        UPDATE {TABLE_NAME}
+        SET role_summary = :role_summary
+        WHERE id = :role_id
+    """
+    values = {
+        "role_id": role_id,
+        "role_summary": summary
+    }
+    async with database.transaction():
+        result = await database.execute(query, values)
+        cache_repository.remove_cache_entity(cache_key)
+    return result
+
+
 
 
 ##Deletes a specific role by its id

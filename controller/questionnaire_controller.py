@@ -88,6 +88,6 @@ async def delete_questionnaire(questionnaire_id: int):
 @router.get("/gpt_summary/{questionnaire_id}", response_model=str)
 async def get_gpt_summary(questionnaire_id: int):
     try:
-        return await questionnaire_service.generate_questionnaire_summary(questionnaire_id)
+        return await questionnaire_service.generate_questionnaire_summary_by_id(questionnaire_id)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
